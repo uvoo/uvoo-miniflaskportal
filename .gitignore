@@ -7,4 +7,5 @@ venv/
 flask2/
 portal.bkp1/
 flask/
+*.egg-info
 

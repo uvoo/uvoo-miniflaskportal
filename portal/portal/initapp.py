@@ -18,30 +18,8 @@ with open(portal_config_file, 'r') as stream:
     except Exception as e:
         raise SystemExit(f"E: config issue {portal_config_file} of {e}")
 
-# app.config = config
-# current_app.config = config
-app.config = current_app.config
-app.config.update(config)
-
-# json.loads
-# print(app.config)
-# app.config.update(config)
-# app.config
-# sys.exit()
-# {'root_path': '/mnt/c/Users/busk/src/portal-demo/portal/portal'}
-# app.app_context()
-# print(app.config['DB_HOST']);
-# app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://test.db"
-# sys.exit()
-
+app.config = current_app.config  # get defaults
+app.config.update(config)  # append our values
 app.wsgi_app = ProxyFix(app.wsgi_app)
 app.secret_key = 'dev'
-# app.config.from_object('config.ProductionConfig')
-# app.config.from_object('config.DevelopmentConfig')
-# app.config.from_object('/mnt/c/Users/busk/src/portal-demo/portal/config.DevelopmentConfig')
-
-# leaving for ref for immediate future
-# app.config.from_object('yourapplication.default_settings')
-# app.config.from_envvar('YOURAPPLICATION_SETTINGS')
-
 CORS(app)
