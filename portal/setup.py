@@ -6,14 +6,18 @@ with open("README.md", "r") as fh:
 setup(
     name='portal',
     version="0.0.1",
+    # packages=['portal'],
     packages=['portal'],
     include_package_data=True,
+    # include_package_data=False,
+        # 'flask>=2.2.2',
     install_requires=[
         'bootstrap-flask',
         #'click',
         #'click-repl',
         'cryptography',
         'dominate',
+        'envtpl',
         'flake8',
         'flask-cors',
         'flask-login',
@@ -32,6 +36,7 @@ setup(
         'pypng',
         'python-dotenv',
         'pyyaml',
+        # 'markupsafe<=2.0.1',
         'markupsafe',
         'onetimepass',
         #'psycopg2',
@@ -43,8 +48,8 @@ setup(
         'sqlalchemy',
         # 'systemd-python',  # requires pkg-config libsystemd-dev
         'visitor',
-        #'werkzeug',
-        'werkzeug<2',
+        'werkzeug',
+        # 'werkzeug<2',
         'wtforms[email]',
         #'werkzeug<1', # for contrib  from werkzeug.middleware.proxy_fix import ProxyFix
         'wheel',

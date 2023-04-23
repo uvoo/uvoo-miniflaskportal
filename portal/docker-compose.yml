@@ -1,0 +1,23 @@
+version: '3'
+
+services:
+  portal-flask:
+    image: portal-flask 
+    env_file:
+      - .env
+    ports:
+      - "4000:8080"
+        # - "30113:4000"
+    volumes:
+      - ${PWD}/migrations:/app/migrations
+      - ${PWD}/portal:/app/portal
+      # hostname: portal-flask
+    # build:
+      # context: ./portal
+    # context: ./
+    #  dockerfile: Dockerfile
+    # env_file:
+    # env_file:
+    #  - .env
+    # networks:
+    #   - backend 

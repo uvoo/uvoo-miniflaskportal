@@ -23,7 +23,7 @@ prompt_toolkit
 pyjwt
 pypng
 pyyaml
-python-dotenv
+# python-dotenv
 markupsafe
 # MarkupSafe==2.1.2
 # MarkupSafe==2.0.1
@@ -35,6 +35,7 @@ pyqrcode
 redis
 requests
 six
+# sqlalchemy>=1.4.48
 sqlalchemy
 # systemd-python  # requires pkg-config libsystemd-dev
 # systemd  # requires pkg-config libsystemd-dev
