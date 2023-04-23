@@ -1,16 +1,3 @@
-# from flask import current_app
-# import sys
-from portal import app
-# with app.app_context():
-  # within this block, current_app points to app.
-#     print(current_app.name)
-    # sys.exit() 
-# app.app_context().push()
-# app.app_context()
-
-from portal.models import AccessToken, db, License, User, UserApi, \
-    Container, Key
-# import portal.models
 import base64
 import json
 import jwt
@@ -20,7 +7,7 @@ import time
 from io import BytesIO
 from flask import render_template, redirect, url_for, flash, session, \
     abort, send_from_directory, request, jsonify
-from flask_bootstrap import Bootstrap4 as Bootstrap
+from flask_bootstrap import Bootstrap
 # from flask_login import LoginManager, UserMixin, login_user, logout_user, \
 from flask_login import login_required, login_user, logout_user, \
     current_user
@@ -28,6 +15,9 @@ from flask_wtf import FlaskForm
 import os
 import psycopg2
 import pyqrcode
+from portal import app
+from portal.models import AccessToken, db, License, User, UserApi, \
+    Container, Key
 import redis
 from sqlalchemy.sql import text  # bind params - raw sql prevent injection.
 import portal.utils as utils
@@ -52,15 +42,6 @@ def flash_errors(form):
 
 
 bootstrap = Bootstrap(app)
-
-@app.route('/healthz')
-def healthz():
-    return f"0"
-
-
-# @app.route('/')
-# def root():
-#     return f"hi"
 
 
 @app.route('/api/jtester1', methods=['GET', 'POST'])
@@ -294,6 +275,15 @@ def accesstokens():
     return redirect(url_for('index'))
 
 
+@app.route('/graphs', methods=['GET', 'POST'])
+@login_required
+def graphs():
+    """Graphs via HighCharts."""
+    if current_user.is_authenticated:
+        # return render_template('graphs.html', user_apis=result)
+        return render_template('graphs.html')
+    return redirect(url_for('index'))
+
 @app.route('/services', methods=['GET', 'POST'])
 @login_required
 def services():
@@ -305,29 +295,50 @@ def services():
                          .filter_by(api_id=1, user_id=current_user.id)
                          .count())
                 if count == 0:
+                # if True:
                     sql = f"""INSERT INTO user_apis
                         (api_id, user_id, monthly_requests, total_requests)
                         VALUES (1, {current_user.id}, 0, 0)"""
-                    result = db.engine.execute(sql)
-                    flash(u'Bitcoin API Added.', 'success')
+                    # result = db.engine.execute(sql)
+                    # with db.engine.connect() as conn:
+                    with db.engine.begin() as conn:
+                      result = conn.execute(text(sql))
+                    flash(u'API 1 Added.', 'success')
+                else:
+                    flash(u'API 1 already exists! Limited to 1.', 'error')
 
             elif request.form['submit_button'] == 'add_app2':
                 count = (db.session.query(UserApi)
                          .filter_by(api_id=2, user_id=current_user.id)
                          .count())
                 if count == 0:
+                # if True:
                     sql = f"""INSERT INTO user_apis
                         (api_id, user_id, monthly_requests, total_requests)
                         VALUES (2, {current_user.id}, 0, 0)"""
-                    result = db.engine.execute(sql)
-                    flash(u'Bitcoin API Added.', 'success')
+                    # result = db.engine.execute(sql)
+                    # with db.engine.connect() as conn:
+                    with db.engine.begin() as conn:
+                      result = conn.execute(text(sql))
+                    flash(u'API 2 Added.', 'success')
+                else:
+                    flash(u'API 2 already exists! Limited to 1.', 'error')
+
 
         sql = ("SELECT apis.name, apis.url, apis.version, "
                "user_apis.monthly_requests, user_apis.total_requests "
                "FROM apis, user_apis user_apis "
                "WHERE user_apis.user_id='%s' "
                "AND apis.id = user_apis.api_id")
-        result = db.engine.execute(sql, current_user.id).fetchall()
+        sql = ("SELECT apis.name, apis.url, apis.version, "
+               "user_apis.monthly_requests, user_apis.total_requests "
+               "FROM apis, user_apis user_apis "
+               "WHERE user_apis.user_id='{}' "
+               "AND apis.id = user_apis.api_id".format(current_user.id))
+        # result = db.engine.execute(sql, current_user.id).fetchall()
+        with db.engine.connect() as conn:
+            # result = conn.execute(sql, current_user.id).fetchall()
+            result = conn.execute(text(sql)).fetchall()
         return render_template('services.html', user_apis=result)
     return redirect(url_for('index'))
 
@@ -520,8 +531,11 @@ def keys():
     if request.method == 'POST':
         if request.form['submit_button'] == 'create_ssh_key_pair':
             sql = ('SELECT * from key '
-                   'WHERE user_id = %s LIMIT 1')
-            rows = db.engine.execute(sql, current_user.id).fetchall()
+                   f'WHERE user_id = {current_user.id} LIMIT 1')
+            # rows = db.engine.execute(sql, current_user.id).fetchall()
+            with db.engine.connect() as conn:
+                 rows = conn.execute(text(sql)).fetchall()
+                # rows = conn.execute(sql, current_user.id).fetchall()
             # Only add ssh key if one doesn't already exist
             if len(rows) == 0:
                 r = utils.create_key_pair()
@@ -533,11 +547,15 @@ def keys():
                 sql = ("INSERT INTO key "
                        "(user_id, private_key, public_key, key_cipher, "
                        " key_format, add_to_authorized_keys) "
-                       f"VALUES (%s, %s, %s, %s, %s, %s)")
-                r = db.engine.execute(sql,
-                                      current_user.id, private_key,
-                                      public_key, key_cipher,
-                                      key_format, True)
+                       f"VALUES ({current_user.id}, '{private_key}', '{public_key}', '{key_cipher}', '{key_format}', True)")
+                       # f"VALUES (%s, %s, %s, %s, %s, %s)")
+                # r = db.engine.execute(sql,
+                #                       current_user.id, private_key,
+                #                       public_key, key_cipher,
+                #                       key_format, True)
+                with db.engine.begin() as conn:
+                    r = conn.execute(text(sql))
+                   #  result = conn.execute(text(sql))
                 if r:
                     flash(u'Added public ssh key to available keys', 'success')
             else:

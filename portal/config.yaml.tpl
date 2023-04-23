@@ -22,14 +22,14 @@ REDIS_PASS: {{ REDIS_PASS }}
 SQLALCHEMY_DATABASE_URI: {{ SQLALCHEMY_DATABASE_URI }}
 JWT_ALGORITHM: {{ JWT_ALGORITHM }}
 
-JWT_PRIVATE_KEY: |2
-  {{ JWT_PRIVATE_KEY }}
+JWT_PRIVATE_KEY: |
 
-JWT_PRIVATE_KEY: |2
-  {{ JWT_PRIVATE_KEY }}
+  {{ JWT_PRIVATE_KEY | indent(2) }}
+
+JWT_PRIVATE_KEY: |
+
+  {{ JWT_PRIVATE_KEY | indent(2) }}
 
 CLIENT_TOKEN: {{ CLIENT_TOKEN }}
-SERVER_NAME: {{ SERVER_NAME }}
-
-    # JWT_PUBLIC_KEY = open('jwt_ec_public_key', 'rb').read()
-    # JWT_PUBLIC_KEY = open('jwt_ec_public_key', 'rb').read()
+# JWT_PUBLIC_KEY = open('jwt_ec_public_key', 'rb').read()
+# JWT_PUBLIC_KEY = open('jwt_ec_public_key', 'rb').read()
