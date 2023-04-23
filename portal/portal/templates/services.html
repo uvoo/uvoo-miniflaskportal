@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% from 'bootstrap/form.html' import render_form, render_field %}
+
+{% block content %}
+  <h3 class="text-center">Node/Service APIs</h3>
+
+  <div style="display: flex;" style="left:50%">
+    <form method="post">
+      <div class="text-center">
+      <button type="submit" name="submit_button" value="add_app1" class="btn btn-sm btn-secondary">Add App1 Node</button>
+      </div>
+    </form>
+    <form method="post">
+      <button type="submit" name="submit_button" value="add_app2" class="btn btn-sm btn-secondary">Add App2 Node</button>
+    </form>
+  </div>
+  <br>
+  <br>
+  {% for user_api in user_apis %}
+    <div class="d-flex justify-content-center align-items-center h-100">
+      <div class="card" style="width: 350px">
+        <div class="card-body card-body-cascade text-left">
+          <h3 class="card-title">{{user_api.name[:1]|upper}}{{user_api.name[1:]}}</h3>
+          API URL: {{user_api.url}}
+          <br>
+          API Version: {{user_api.version}}
+          <br>
+          Monthly Requests: {{user_api.monthly_requests}}
+          <br>
+          Total Requests: {{user_api.total_requests}}    
+        </div>
+      </div>
+    </div>
+    <br>
+  {% endfor %}
+  *Total requests amount does not include current monthly requests.
+
+{% endblock %}

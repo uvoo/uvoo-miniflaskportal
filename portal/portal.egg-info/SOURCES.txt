@@ -1,0 +1,15 @@
+README.md
+setup.py
+portal/__init__.py
+portal/cli.py
+portal/initapp.py
+portal/models.py
+portal/tests.py
+portal/unittests.py
+portal/utils.py
+portal/views.py
+portal.egg-info/PKG-INFO
+portal.egg-info/SOURCES.txt
+portal.egg-info/dependency_links.txt
+portal.egg-info/requires.txt
+portal.egg-info/top_level.txt
