@@ -1,4 +1,5 @@
 import yaml
+from flask import current_app
 from flask_cors import CORS
 from os.path import isfile
 from portal import app
@@ -17,7 +18,17 @@ with open(portal_config_file, 'r') as stream:
     except Exception as e:
         raise SystemExit(f"E: config issue {portal_config_file} of {e}")
 
-app.config = config
+# app.config = config
+# current_app.config = config
+app.config = current_app.config
+app.config.update(config)
+
+# json.loads
+# print(app.config)
+# app.config.update(config)
+# app.config
+# sys.exit()
+# {'root_path': '/mnt/c/Users/busk/src/portal-demo/portal/portal'}
 # app.app_context()
 # print(app.config['DB_HOST']);
 # app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://test.db"

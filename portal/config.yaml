@@ -31,6 +31,11 @@ JWT_PRIVATE_KEY: |
     # JWT_PUBLIC_KEY = open('jwt_ec_public_key', 'rb').read()
     # JWT_PUBLIC_KEY = open('jwt_ec_public_key', 'rb').read()
 CLIENT_TOKEN: youshallnotpass
-SERVER_NAME: foo
-APPLICATION_ROOT: foo 
-PREFERRED_URL_SCHEME: foo
+  # PREFERRED_URL_SCHEME: http
+  # root_path: "/mnt/c/Users/busk/src/portal-demo/portal/portal"
+  # TEMPLATES_AUTO_RELOAD: False
+  # APPLICATION_ROOT: "/" 
+  # SERVER_NAME: localhost
+  # PROPAGATE_EXCEPTIONS: None 
+  # SESSION_COOKIE_NAME: session
+  # TRAP_HTTP_EXCEPTIONS: None

@@ -4,6 +4,7 @@ click-repl
 config
 cryptography
 dominate
+email_validator
 envtpl
 flake8
 flask

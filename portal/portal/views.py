@@ -1,3 +1,16 @@
+# from flask import current_app
+# import sys
+from portal import app
+# with app.app_context():
+  # within this block, current_app points to app.
+#     print(current_app.name)
+    # sys.exit() 
+# app.app_context().push()
+# app.app_context()
+
+from portal.models import AccessToken, db, License, User, UserApi, \
+    Container, Key
+# import portal.models
 import base64
 import json
 import jwt
@@ -7,7 +20,7 @@ import time
 from io import BytesIO
 from flask import render_template, redirect, url_for, flash, session, \
     abort, send_from_directory, request, jsonify
-from flask_bootstrap import Bootstrap
+from flask_bootstrap import Bootstrap4 as Bootstrap
 # from flask_login import LoginManager, UserMixin, login_user, logout_user, \
 from flask_login import login_required, login_user, logout_user, \
     current_user
@@ -15,9 +28,6 @@ from flask_wtf import FlaskForm
 import os
 import psycopg2
 import pyqrcode
-from portal import app
-from portal.models import AccessToken, db, License, User, UserApi, \
-    Container, Key
 import redis
 from sqlalchemy.sql import text  # bind params - raw sql prevent injection.
 import portal.utils as utils
@@ -42,6 +52,15 @@ def flash_errors(form):
 
 
 bootstrap = Bootstrap(app)
+
+@app.route('/healthz')
+def healthz():
+    return f"0"
+
+
+# @app.route('/')
+# def root():
+#     return f"hi"
 
 
 @app.route('/api/jtester1', methods=['GET', 'POST'])
