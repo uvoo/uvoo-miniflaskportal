@@ -21,4 +21,5 @@ fi
 
 flask db migrate
 flask db upgrade
-flask run -h 0.0.0.0 --port=${APP_FLASK_PORT}
+# flask run -h 0.0.0.0 --port=${APP_FLASK_PORT}
+flask run -h 0.0.0.0 --port=${APP_FLASK_PORT} ${APP_FLASK_CERT} 

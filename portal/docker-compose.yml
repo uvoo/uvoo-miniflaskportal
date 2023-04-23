@@ -6,7 +6,8 @@ services:
     env_file:
       - .env
     ports:
-      - "4000:8080"
+      # - "4000:8080"
+      - "8443:8443"
         # - "30113:4000"
     volumes:
       - ${PWD}/migrations:/app/migrations
