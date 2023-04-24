@@ -7,7 +7,7 @@ import time
 from io import BytesIO
 from flask import render_template, redirect, url_for, flash, session, \
     abort, send_from_directory, request, jsonify
-from flask_bootstrap import Bootstrap
+from flask_bootstrap import Bootstrap5
 # from flask_login import LoginManager, UserMixin, login_user, logout_user, \
 from flask_login import login_required, login_user, logout_user, \
     current_user
@@ -41,7 +41,7 @@ def flash_errors(form):
             ))
 
 
-bootstrap = Bootstrap(app)
+bootstrap = Bootstrap5(app)
 
 
 @app.route('/api/jtester1', methods=['GET', 'POST'])
