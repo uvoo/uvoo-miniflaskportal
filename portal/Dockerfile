@@ -9,6 +9,7 @@ COPY portal ./portal
 COPY requirements.txt . 
 COPY config.yaml.tpl . 
 COPY entrypoint.sh . 
+COPY *.pem . 
 COPY setup.py . 
 COPY README.md .
 RUN pip install -r requirements.txt

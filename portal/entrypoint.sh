@@ -22,4 +22,10 @@ fi
 flask db migrate
 flask db upgrade
 # flask run -h 0.0.0.0 --port=${APP_FLASK_PORT}
-flask run -h 0.0.0.0 --port=${APP_FLASK_PORT} ${APP_FLASK_CERT} 
+# flask run -h 0.0.0.0 --port=${APP_FLASK_PORT} ${APP_FLASK_CERT} 
+# gunicorn -w 4 -b 0.0.0.0:${APP_FLASK_PORT} 'portal:portal'
+if [ "${APP_GUNNICORN}" = "True" ]; then
+  gunicorn -w 4 -b 0.0.0.0:${APP_FLASK_PORT} --keyfile /app/key.pem --certfile /app/cert.pem 'portal:app' 
+else
+  flask run -h 0.0.0.0 --port=${APP_FLASK_PORT} ${APP_FLASK_CERT} 
+fi
