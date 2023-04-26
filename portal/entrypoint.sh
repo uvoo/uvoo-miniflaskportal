@@ -13,7 +13,7 @@ then
 fi
 
 envtpl --keep-template config.yaml.tpl
-if [ ! -d "migrations" ]; then
+if [ ! -f "migrations/env.py" ]; then
   flask db init
   psql -a -f sql/seed-data.sql
   # psql -a -f sql/demo-data.sql
