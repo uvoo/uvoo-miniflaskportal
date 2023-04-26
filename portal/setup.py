@@ -27,7 +27,7 @@ setup(
         'flask_sessionstore',
         'flask-sqlalchemy',
         'flask-wtf',
-        'flask',
+        'flask<=2.2.4',
         'gunicorn',
         'itsdangerous',
         'jinja2',

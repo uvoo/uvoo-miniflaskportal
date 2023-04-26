@@ -44,6 +44,14 @@ def flash_errors(form):
 bootstrap = Bootstrap5(app)
 
 
+@app.route('/healthz', methods=['GET'])
+def healthz():
+    #msg = "."
+    # log_msg(msg)
+    # return jsonify({'msg': msg}), 200
+    return '0'
+
+
 @app.route('/api/jtester1', methods=['GET', 'POST'])
 def api_jtester1():
     msg = "jtester1 This is an auth test from jtester."
