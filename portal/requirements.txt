@@ -7,10 +7,9 @@ dominate
 email_validator
 envtpl
 flake8
-flask
+flask==2.2.4
 flask-cors
 flask-login
-flask-security-too==4.0.1
 flask-migrate
 flask-moment
 flask_nav
