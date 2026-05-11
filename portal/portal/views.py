@@ -14,6 +14,7 @@ from flask_login import login_required, login_user, logout_user, \
 from flask_wtf import FlaskForm
 import os
 import psycopg2
+import psycopg2.extras
 import pyqrcode
 from portal import app
 from portal.models import AccessToken, db, License, User, UserApi, \
@@ -108,7 +109,7 @@ def create_jwt(user_id):
     encoded_jwt = jwt.encode(
         jwt_payload,
         app.config['JWT_PRIVATE_KEY'],
-        algorithm=app.config['JWT_ALGORITHM']).decode('utf-8')
+        algorithm=app.config['JWT_ALGORITHM'])
 
     # https://tools.ietf.org/html/rfc6749#section-4.4
     payload = {"access_token": encoded_jwt,
@@ -134,7 +135,7 @@ def validate_jwt(jwt_bytes, request_uri=''):
         r = jwt.decode(jwt_bytes,
                        app.config['JWT_PUBLIC_KEY'],
                        audience=audience,
-                       algorithm=app.config['JWT_ALGORITHM'],
+                       algorithms=[app.config['JWT_ALGORITHM']],
                        options=options)
         msg = f"S: JWT verify success! + {r}"
         try:
@@ -149,7 +150,8 @@ def validate_jwt(jwt_bytes, request_uri=''):
                    "set monthly_requests = monthly_requests + 1 "
                    "WHERE user_id=:user_id and api_id=:api_id")
             t = text(cmd)
-            db.engine.execute(t, user_id=user_id, api_id=api_id)
+            db.session.execute(t, {'user_id': user_id, 'api_id': api_id})
+            db.session.commit()
         except Exception as e:
             msg = "E: Issue updating api request counter." + repr(e)
             return 0, msg
@@ -221,7 +223,8 @@ def user_api_request_inc():
         cmd = ("UPDATE user_apis set monthly_requests = monthly_requests + 1 "
                "WHERE user_id=:user_id and api_id=:api_id")
         t = text(cmd)
-        result = db.engine.execute(t, user_id=user_id, api_id=api_id)
+        result = db.session.execute(t, {'user_id': user_id, 'api_id': api_id})
+        db.session.commit()
         result = vars(result)
         return jsonify(result=f"{result}", rcode=200, msg="Success."), 200
     except Exception as e:

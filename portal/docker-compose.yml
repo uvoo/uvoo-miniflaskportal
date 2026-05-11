@@ -1,24 +1,57 @@
-version: '3'
-
 services:
-  portal-flask:
-    image: portal-flask 
-    env_file:
-      - .env
+  portal:
+    build:
+      context: .
+    image: portal-flask:local
     ports:
-      # - "4000:8080"
-      - "8443:8443"
-        # - "30113:4000"
+      - "${APP_FLASK_PORT:-8080}:8080"
+    environment:
+      APP_FLASK_PORT: "8080"
+      APP_GUNICORN: "true"
+      CLIENT_TOKEN: "${CLIENT_TOKEN:-dev-client-token}"
+      DB_HOST: db
+      DB_NAME: "${DB_NAME:-portal}"
+      DB_PASS: "${DB_PASS:-portal}"
+      DB_PORT: "5432"
+      DB_UPDATE: "${DB_UPDATE:-true}"
+      DB_USER: "${DB_USER:-portal}"
+      FLASK_DEBUG: "${FLASK_DEBUG:-false}"
+      JWT_ALGORITHM: "${JWT_ALGORITHM:-HS256}"
+      JWT_PRIVATE_KEY: "${JWT_PRIVATE_KEY:-dev-jwt-secret}"
+      JWT_PUBLIC_KEY: "${JWT_PUBLIC_KEY:-dev-jwt-secret}"
+      REDIS_HOST: redis
+      REDIS_NAME: "${REDIS_NAME:-0}"
+      REDIS_PASS: "${REDIS_PASS:-}"
+      SECRET_KEY: "${SECRET_KEY:-dev-secret-key}"
+      SQLALCHEMY_DATABASE_URI: "postgresql://${DB_USER:-portal}:${DB_PASS:-portal}@db:5432/${DB_NAME:-portal}"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: "${DB_NAME:-portal}"
+      POSTGRES_PASSWORD: "${DB_PASS:-portal}"
+      POSTGRES_USER: "${DB_USER:-portal}"
     volumes:
-      - ${PWD}/migrations:/app/migrations
-      - ${PWD}/portal:/app/portal
-      # hostname: portal-flask
-    # build:
-      # context: ./portal
-    # context: ./
-    #  dockerfile: Dockerfile
-    # env_file:
-    # env_file:
-    #  - .env
-    # networks:
-    #   - backend 
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+
+volumes:
+  postgres-data:

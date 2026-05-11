@@ -1,0 +1,119 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "portal.fullname" . }}
+  labels:
+    {{- include "portal.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "portal.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      labels:
+        {{- include "portal.selectorLabels" . | nindent 8 }}
+    spec:
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: portal
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.service.targetPort }}
+          env:
+            - name: APP_FLASK_PORT
+              value: {{ .Values.service.targetPort | quote }}
+            - name: APP_GUNICORN
+              value: {{ .Values.app.gunicorn | quote }}
+            - name: DB_HOST
+              value: {{ .Values.database.host | quote }}
+            - name: DB_NAME
+              value: {{ .Values.database.name | quote }}
+            - name: DB_PORT
+              value: {{ .Values.database.port | quote }}
+            - name: DB_UPDATE
+              value: {{ .Values.app.dbUpdate | quote }}
+            - name: DB_USER
+              value: {{ .Values.database.user | quote }}
+            - name: FLASK_DEBUG
+              value: {{ .Values.app.flaskDebug | quote }}
+            - name: GUNICORN_WORKERS
+              value: {{ .Values.app.gunicornWorkers | quote }}
+            - name: JWT_ALGORITHM
+              value: {{ .Values.jwt.algorithm | quote }}
+            - name: REDIS_HOST
+              value: {{ .Values.redis.host | quote }}
+            - name: REDIS_NAME
+              value: {{ .Values.redis.name | quote }}
+            - name: SEED_DATA
+              value: {{ .Values.app.seedData | quote }}
+            - name: CLIENT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "portal.secretName" . }}
+                  key: CLIENT_TOKEN
+            - name: DB_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "portal.secretName" . }}
+                  key: DB_PASS
+            - name: JWT_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "portal.secretName" . }}
+                  key: JWT_PRIVATE_KEY
+            - name: JWT_PUBLIC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "portal.secretName" . }}
+                  key: JWT_PUBLIC_KEY
+            - name: REDIS_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "portal.secretName" . }}
+                  key: REDIS_PASS
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "portal.secretName" . }}
+                  key: SECRET_KEY
+            - name: SQLALCHEMY_DATABASE_URI
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "portal.secretName" . }}
+                  key: SQLALCHEMY_DATABASE_URI
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

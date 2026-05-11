@@ -1,16 +1,37 @@
 # portal-demo
 
-## Testing Locally
+Small Flask portal demo with local Docker Compose and a matching Helm chart.
 
-git clone ...
+## Run Locally
 
+```sh
 cd portal
-./portal/scripts/docker-build.sh
-vim .env
-. .env
-docker-compose up
+cp .env.example .env
+docker compose up --build
 ```
 
-https://localhost:8443
+Open http://localhost:8080 and register a user.
 
-Register and login
+The Compose stack starts the portal, Postgres, and Redis. Local defaults are
+development-only; change `SECRET_KEY`, `CLIENT_TOKEN`, and JWT values before
+using anything outside a throwaway environment.
+
+## Kubernetes
+
+Build and publish the image, then deploy the chart with your real image and
+external service settings:
+
+```sh
+helm upgrade --install portal ./portal/charts/portal \
+  --set image.repository=registry.example.com/portal-flask \
+  --set image.tag=0.0.1 \
+  --set database.host=postgres.example.com \
+  --set database.password='change-me' \
+  --set app.secretKey='change-me' \
+  --set app.clientToken='change-me' \
+  --set jwt.privateKey='change-me' \
+  --set jwt.publicKey='change-me'
+```
+
+For production, prefer `secret.existingSecret` instead of passing secrets on the
+command line.

@@ -1,0 +1,77 @@
+replicaCount: 1
+
+image:
+  repository: portal-flask
+  tag: local
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts:
+    - host: portal.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+app:
+  flaskDebug: "false"
+  gunicorn: "true"
+  gunicornWorkers: "2"
+  dbUpdate: "true"
+  seedData: "false"
+  clientToken: change-me
+  secretKey: change-me
+
+database:
+  host: postgres
+  port: 5432
+  name: portal
+  user: portal
+  password: portal
+  uri: ""
+
+redis:
+  host: redis
+  name: "0"
+  password: ""
+
+jwt:
+  algorithm: HS256
+  privateKey: change-me
+  publicKey: change-me
+
+secret:
+  existingSecret: ""
+
+podAnnotations: {}
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    memory: 512Mi
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+  readOnlyRootFilesystem: false
+  runAsNonRoot: true
+  runAsUser: 1000
+
+podSecurityContext:
+  fsGroup: 1000
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

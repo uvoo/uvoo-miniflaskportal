@@ -1,12 +1,8 @@
 bootstrap-flask
-click
-click-repl
-config
 cryptography
 dominate
 email_validator
 envtpl
-flake8
 flask==2.2.4
 flask-cors
 flask-login
@@ -29,17 +25,14 @@ markupsafe
 # MarkupSafe==2.0.1
 # markupsafe==2.0.0rc1
 onetimepass
-psycopg2
 psycopg2-binary
 pyqrcode
 redis
 requests
 six
-# sqlalchemy>=1.4.48
-sqlalchemy
+sqlalchemy<2
 # systemd-python  # requires pkg-config libsystemd-dev
 # systemd  # requires pkg-config libsystemd-dev
 visitor
-werkzeug
-wheel
+werkzeug<3
 wtforms
