@@ -21,3 +21,14 @@ app.config.update(config)
 app.wsgi_app = ProxyFix(app.wsgi_app)
 app.secret_key = app.config['SECRET_KEY']
 CORS(app)
+
+
+@app.after_request
+def add_cache_headers(response):
+    if (response.content_type or '').startswith('text/html'):
+        response.headers['Cache-Control'] = (
+            'no-store, no-cache, must-revalidate, max-age=0, private'
+        )
+        response.headers['Pragma'] = 'no-cache'
+        response.headers['Expires'] = '0'
+    return response

@@ -1,16 +1,23 @@
 {% extends 'base.html' %}
 
 {% block content %}
-    <br>
-    <br>
-    <h1 class="text-center">Welcome to Demo Portal!</h1>
-    <p class="text-center">Your portal to DemoApp resources!</p>
-    <p class="text-center">Jtest1</p>
+<section class="page-header text-center">
     {% if current_user.is_authenticated %}
-        <h1 class="text-center">Hello, {{ current_user.username }}!</h1>
+        <p class="eyebrow">Signed in</p>
+        <h1>Hello, {{ current_user.username }}!</h1>
+        <p class="text-muted">Manage services, keys, and profile settings from the navigation.</p>
+        <div class="action-row">
+            <a class="btn btn-primary" href="{{ url_for('services') }}">Services</a>
+            <a class="btn btn-outline-secondary" href="{{ url_for('profile') }}">Profile</a>
+        </div>
     {% else %}
-    <p class="text-center font-weight-bold">Please <a href="{{ url_for('register') }}">Register</a> 
-    or <a href="{{ url_for('login') }}">Login</a>.
-    </p>
+        <p class="eyebrow">Portal access</p>
+        <h1>Welcome to Demo Portal</h1>
+        <p class="text-muted">Sign in to manage DemoApp resources.</p>
+        <div class="action-row">
+            <a class="btn btn-primary" href="{{ url_for('login') }}">Log in</a>
+            <a class="btn btn-outline-secondary" href="{{ url_for('register') }}">Register</a>
+        </div>
     {% endif %}
+</section>
 {% endblock %}
