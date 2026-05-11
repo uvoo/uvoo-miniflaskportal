@@ -1,37 +1,39 @@
-#!/bin/bash
-set -eux
+#!/bin/sh
+set -eu
 
-if [ "$DB_NAME" = "postgres" ]
-then
-  echo "Waiting for postgres..."
+: "${APP_FLASK_PORT:=8080}"
+: "${DB_PORT:=5432}"
 
-  while ! nc -z $DB_HOST $DB_PORT; do
-    sleep 5 
+if [ -n "${DB_HOST:-}" ]; then
+  echo "Waiting for postgres at ${DB_HOST}:${DB_PORT}..."
+  until nc -z "$DB_HOST" "$DB_PORT"; do
+    sleep 2
   done
-
-  echo "PostgreSQL started"
 fi
 
 envtpl --keep-template config.yaml.tpl
 
-if [ "${DB_UPDATE:-True}" = "True" ]; then
-echo yes
-exit
-  if [ ! -f "migrations/env.py" ]; then
-	flask db init
-	psql -a -f sql/seed-data.sql
-	# psql -a -f sql/demo-data.sql
-  fi
+case "$(printf '%s' "${DB_UPDATE:-true}" | tr '[:upper:]' '[:lower:]')" in
+  1|true|yes)
+    flask db upgrade
+    ;;
+esac
 
-  flask db migrate
-  flask db upgrade
-fi
+case "$(printf '%s' "${SEED_DATA:-false}" | tr '[:upper:]' '[:lower:]')" in
+  1|true|yes)
+    psql "$SQLALCHEMY_DATABASE_URI" -a -f sql/seed-data.sql
+    ;;
+esac
 
-# flask run -h 0.0.0.0 --port=${APP_FLASK_PORT}
-# flask run -h 0.0.0.0 --port=${APP_FLASK_PORT} ${APP_FLASK_CERT} 
-# gunicorn -w 4 -b 0.0.0.0:${APP_FLASK_PORT} 'portal:portal'
-if [ "${APP_GUNNICORN}" = "True" ]; then
-  gunicorn -w 4 -b 0.0.0.0:${APP_FLASK_PORT} --keyfile /app/key.pem --certfile /app/cert.pem 'portal:app' 
-else
-  flask run -h 0.0.0.0 --port=${APP_FLASK_PORT} ${APP_FLASK_CERT} 
-fi
+case "$(printf '%s' "${APP_GUNICORN:-${APP_GUNNICORN:-true}}" | tr '[:upper:]' '[:lower:]')" in
+  1|true|yes)
+    exec gunicorn \
+      --workers "${GUNICORN_WORKERS:-2}" \
+      --bind "0.0.0.0:${APP_FLASK_PORT}" \
+      --access-logfile - \
+      --error-logfile - \
+      'portal:app'
+    ;;
+esac
+
+exec flask run -h 0.0.0.0 --port="${APP_FLASK_PORT}"

@@ -12,6 +12,7 @@ from cryptography.hazmat.primitives import serialization
 import random
 import string
 import smtplib
+import os
 
 
 def gen_random_string(chars=32, lower=False):
@@ -25,19 +26,23 @@ def gen_random_string(chars=32, lower=False):
 
 
 def send_email(recipients, subject, body):
-    email_username = 'smtprelayuser@uvoo.io'
+    email_username = os.environ['SMTP_USERNAME']
+    email_password = os.environ['SMTP_PASSWORD']
+    smtp_host = os.environ.get('SMTP_HOST', 'localhost')
+    smtp_port = int(os.environ.get('SMTP_PORT', '587'))
+    sender = os.environ.get('SMTP_FROM', email_username)
 
     msg = MIMEText(body)
     msg['Subject'] = subject
-    msg['From'] = f'no-reply <no-reply@uvoo.io>'
+    msg['From'] = sender
     msg['To'] = recipients
     msg = msg.as_string()
 
-    session = smtplib.SMTP('smtp.uvoo.io', 587)
+    session = smtplib.SMTP(smtp_host, smtp_port)
     session.ehlo()
     session.starttls()
-    session.login(email_username, '$mtpRelayUser123@')
-    session.sendmail(email_username, recipients, msg)
+    session.login(email_username, email_password)
+    session.sendmail(sender, recipients, msg)
     session.quit()
 
 

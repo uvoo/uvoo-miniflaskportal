@@ -49,6 +49,27 @@ flask db migrate
 flask db upgrade 
 ```
 
+# Containers
+
+Run the local stack from this directory:
+
+```
+cp .env.example .env
+docker compose up --build
+```
+
+The app listens on `http://localhost:8080` by default. Compose provides local
+Postgres and Redis services.
+
+Deploy to Kubernetes with the chart in `charts/portal`:
+
+```
+helm upgrade --install portal ./charts/portal
+```
+
+Set real image, database, JWT, and secret values through `values.yaml`, `--set`,
+or `secret.existingSecret`.
+
 # Running in Production
 
 ## Use gunicorn
@@ -57,7 +78,7 @@ flask db upgrade
 * https://www.digitalocean.com/community/tutorials/how-to-serve-flask-applications-with-gunicorn-and-nginx-on-ubuntu-18-04
 
 ```
-gunicorn -w 4 -b 127.0.0.1:4000 demoportal:app
+gunicorn -w 2 -b 0.0.0.0:8080 'portal:app'
 ```
 
 As an alternative, you could use uwsgi or python waitress.

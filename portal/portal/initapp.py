@@ -1,5 +1,4 @@
 import yaml
-from flask import current_app
 from flask_cors import CORS
 from os.path import isfile
 from portal import app
@@ -18,8 +17,7 @@ with open(portal_config_file, 'r') as stream:
     except Exception as e:
         raise SystemExit(f"E: config issue {portal_config_file} of {e}")
 
-app.config = current_app.config  # get defaults
-app.config.update(config)  # append our values
+app.config.update(config)
 app.wsgi_app = ProxyFix(app.wsgi_app)
-app.secret_key = 'dev'
+app.secret_key = app.config['SECRET_KEY']
 CORS(app)

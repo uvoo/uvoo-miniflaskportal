@@ -9,4 +9,5 @@ portal.bkp1/
 flask/
 *.egg-info
 config.yaml
-
+.env
+*.pem
