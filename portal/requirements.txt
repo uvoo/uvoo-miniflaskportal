@@ -9,7 +9,6 @@ flask-login
 flask-migrate
 flask-moment
 flask_nav
-flask_sessionstore
 flask-sqlalchemy
 flask-wtf
 gunicorn

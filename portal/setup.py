@@ -24,7 +24,6 @@ setup(
         'flask-migrate',
         'flask-moment',
         'flask_nav',
-        'flask_sessionstore',
         'flask-sqlalchemy',
         'flask-wtf',
         'flask<=2.2.4',

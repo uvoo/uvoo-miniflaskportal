@@ -5,7 +5,6 @@ import enum
 # current_user
 from flask_login import LoginManager, UserMixin
 from flask_migrate import Migrate
-from flask_sessionstore import Session
 from flask_sqlalchemy import SQLAlchemy
 import onetimepass
 import os
@@ -13,11 +12,6 @@ from portal import app
 from werkzeug.security import generate_password_hash, check_password_hash
 
 db = SQLAlchemy(app)
-app.config['SESSION_SQLALCHEMY_TABLE'] = 'sessions'
-app.config['SESSION_SQLALCHEMY'] = db
-app.config['SESSION_TYPE'] = 'sqlalchemy'
-db_session = Session(app)
-db_session.app.session_interface.db.create_all()  # busk
 
 migrate = Migrate(app, db)
 
@@ -302,9 +296,9 @@ class ApiLog(db.Model):
 class Message(db.Model):
     id = db.Column(db.Integer, primary_key=True)
 
-# db_session.app.session_interface.db.create_all()  # busk
-db.create_all()
-db.session.commit()
+with app.app_context():
+    db.create_all()
+    db.session.commit()
 
 # def create_db():
 #     db.drop_all()

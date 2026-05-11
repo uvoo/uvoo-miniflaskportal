@@ -56,6 +56,21 @@ def main():
     check(services.status_code == 200, "/services should load after login")
     check("Unauthorized" not in services.text, "/services should not be unauthorized")
 
+    for i in range(20):
+        home = session.get(f"{base_url}/?use_li=True")
+        check(home.status_code == 200, f"home reload {i} should return 200")
+        check("Hello," in home.text, f"home reload {i} should stay logged in")
+        check("Please <a href=\"/register\">Register</a>" not in home.text,
+              f"home reload {i} should not show anonymous prompt")
+        check("Log out" in home.text, f"home reload {i} should show Log out")
+
+    fresh = requests.Session()
+    fresh_services = fresh.get(f"{base_url}/services", allow_redirects=False)
+    check(fresh_services.status_code in (302, 303),
+          "fresh /services should redirect after another user logged in")
+    check("/login" in fresh_services.headers.get("Location", ""),
+          "fresh /services should still redirect to login")
+
     print(f"PASS: auth/menu smoke test passed for {base_url}")
 
 
