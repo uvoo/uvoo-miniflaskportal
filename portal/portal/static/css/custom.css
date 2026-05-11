@@ -102,6 +102,21 @@ a {
   margin-top: 1.5rem;
 }
 
+.section-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.section-header h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  margin: 0;
+}
+
 .card {
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -150,6 +165,77 @@ a {
   overflow: hidden;
 }
 
+.service-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  margin-top: 1.5rem;
+}
+
+.service-card h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.service-card dl {
+  margin-bottom: 1rem;
+}
+
+.service-card dt {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.service-card dd {
+  margin-bottom: 0.75rem;
+}
+
+.empty-state {
+  color: var(--muted);
+  text-align: center;
+}
+
+.chart-panel {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(23, 32, 51, 0.08);
+  padding: clamp(1rem, 3vw, 1.5rem);
+}
+
+.chart-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.chart-header h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  margin: 0;
+}
+
+.chart-badge {
+  background: #e7f5f3;
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.35rem 0.65rem;
+  white-space: nowrap;
+}
+
+.chart {
+  height: 360px;
+  width: 100%;
+}
+
 .toast-container {
   position: fixed;
   top: 76px;
@@ -172,5 +258,14 @@ a {
 
   .app-main {
     padding-top: 1.5rem;
+  }
+
+  .chart-header {
+    display: block;
+  }
+
+  .chart-badge {
+    display: inline-block;
+    margin-top: 0.75rem;
   }
 }

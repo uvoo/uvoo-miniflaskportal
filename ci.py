@@ -56,6 +56,23 @@ def main():
     check(services.status_code == 200, "/services should load after login")
     check("Unauthorized" not in services.text, "/services should not be unauthorized")
 
+    add_app = session.post(
+        f"{base_url}/services",
+        data={"submit_button": "add_app1"},
+        allow_redirects=True,
+    )
+    check(add_app.status_code == 200, "Add App1 should complete")
+    check("/api/demo/app1" in add_app.text, "Services should show local App1 demo URL")
+
+    demo_api = session.get(f"{base_url}/api/demo/app1")
+    check(demo_api.status_code == 200, "App1 demo API should load")
+    check(demo_api.json().get("service") == "app1", "App1 demo API should return JSON")
+
+    graphs = session.get(f"{base_url}/graphs")
+    check(graphs.status_code == 200, "/graphs should load after login")
+    check("echarts.init" in graphs.text, "/graphs should render ECharts demo")
+    check("Highcharts" not in graphs.text, "/graphs should not load Highcharts")
+
     for i in range(20):
         home = session.get(f"{base_url}/?use_li=True")
         check(home.status_code == 200, f"home reload {i} should return 200")
