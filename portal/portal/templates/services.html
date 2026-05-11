@@ -2,37 +2,42 @@
 {% from 'bootstrap5/form.html' import render_form, render_field %}
 
 {% block content %}
-  <h3 class="text-center">Node/Service APIs</h3>
+  <div class="section-header">
+    <div>
+      <p class="eyebrow">Services</p>
+      <h1>Demo APIs</h1>
+    </div>
+  </div>
 
-  <div style="display: flex;" style="left:50%">
+  <div class="action-row">
     <form method="post">
-      <div class="text-center">
-      <button type="submit" name="submit_button" value="add_app1" class="btn btn-sm btn-secondary">Add App1 Node</button>
-      </div>
+      <button type="submit" name="submit_button" value="add_app1" class="btn btn-secondary">Add App1 Node</button>
     </form>
     <form method="post">
-      <button type="submit" name="submit_button" value="add_app2" class="btn btn-sm btn-secondary">Add App2 Node</button>
+      <button type="submit" name="submit_button" value="add_app2" class="btn btn-secondary">Add App2 Node</button>
     </form>
   </div>
-  <br>
-  <br>
-  {% for user_api in user_apis %}
-    <div class="d-flex justify-content-center align-items-center h-100">
-      <div class="card" style="width: 350px">
-        <div class="card-body card-body-cascade text-left">
+
+  <div class="service-grid">
+    {% for user_api in user_apis %}
+      <div class="card service-card">
+        <div class="card-body">
           <h3 class="card-title">{{user_api.name[:1]|upper}}{{user_api.name[1:]}}</h3>
-          API URL: {{user_api.url}}
-          <br>
-          API Version: {{user_api.version}}
-          <br>
-          Monthly Requests: {{user_api.monthly_requests}}
-          <br>
-          Total Requests: {{user_api.total_requests}}    
+          <p class="text-muted">{{user_api.version}}</p>
+          <dl>
+            <dt>API URL</dt>
+            <dd><code>{{user_api.url}}</code></dd>
+            <dt>Monthly Requests</dt>
+            <dd>{{user_api.monthly_requests}}</dd>
+            <dt>Total Requests</dt>
+            <dd>{{user_api.total_requests}}</dd>
+          </dl>
+          <a class="btn btn-primary btn-sm" href="{{user_api.url}}" target="_blank" rel="noopener">Try JSON</a>
         </div>
       </div>
-    </div>
-    <br>
-  {% endfor %}
-  *Total requests amount does not include current monthly requests.
+    {% else %}
+      <p class="empty-state">Add a demo node to create a local JSON endpoint.</p>
+    {% endfor %}
+  </div>
 
 {% endblock %}

@@ -17,7 +17,7 @@ import psycopg2
 import psycopg2.extras
 import pyqrcode
 from portal import app
-from portal.models import AccessToken, db, License, User, UserApi, \
+from portal.models import AccessToken, Api, db, License, User, UserApi, \
     Container, Key
 import redis
 from sqlalchemy.sql import text  # bind params - raw sql prevent injection.
@@ -45,6 +45,11 @@ def flash_errors(form):
 
 bootstrap = Bootstrap5(app)
 
+DEMO_APIS = {
+    1: {'name': 'app1', 'version': 'v0.1.0-demo', 'url': '/api/demo/app1'},
+    2: {'name': 'app2', 'version': 'v0.1.0-demo', 'url': '/api/demo/app2'},
+}
+
 
 def safe_next_url(default='index'):
     next_url = request.args.get('next')
@@ -59,6 +64,29 @@ def healthz():
     # log_msg(msg)
     # return jsonify({'msg': msg}), 200
     return '0'
+
+
+@app.route('/api/demo/<app_name>', methods=['GET'])
+@login_required
+def api_demo(app_name):
+    demo_api = next(
+        (item for item in DEMO_APIS.values() if item['name'] == app_name),
+        None,
+    )
+    if demo_api is None:
+        return jsonify(msg="Unknown demo API."), 404
+
+    return jsonify({
+        'ok': True,
+        'service': demo_api['name'],
+        'version': demo_api['version'],
+        'user': current_user.username,
+        'data': {
+            'message': f"Hello from {demo_api['name']}.",
+            'requests_today': 42,
+            'latency_ms': 18,
+        },
+    })
 
 
 @app.route('/api/jtester1', methods=['GET', 'POST'])
@@ -310,56 +338,55 @@ def services():
     if current_user.is_authenticated:
         if request.method == 'POST':
             if request.form['submit_button'] == 'add_app1':
-                count = (db.session.query(UserApi)
-                         .filter_by(api_id=1, user_id=current_user.id)
-                         .count())
-                if count == 0:
-                # if True:
-                    sql = f"""INSERT INTO user_apis
-                        (api_id, user_id, monthly_requests, total_requests)
-                        VALUES (1, {current_user.id}, 0, 0)"""
-                    # result = db.engine.execute(sql)
-                    # with db.engine.connect() as conn:
-                    with db.engine.begin() as conn:
-                      result = conn.execute(text(sql))
-                    flash(u'API 1 Added.', 'success')
-                else:
-                    flash(u'API 1 already exists! Limited to 1.', 'error')
+                add_demo_api_for_user(1)
 
             elif request.form['submit_button'] == 'add_app2':
-                count = (db.session.query(UserApi)
-                         .filter_by(api_id=2, user_id=current_user.id)
-                         .count())
-                if count == 0:
-                # if True:
-                    sql = f"""INSERT INTO user_apis
-                        (api_id, user_id, monthly_requests, total_requests)
-                        VALUES (2, {current_user.id}, 0, 0)"""
-                    # result = db.engine.execute(sql)
-                    # with db.engine.connect() as conn:
-                    with db.engine.begin() as conn:
-                      result = conn.execute(text(sql))
-                    flash(u'API 2 Added.', 'success')
-                else:
-                    flash(u'API 2 already exists! Limited to 1.', 'error')
+                add_demo_api_for_user(2)
 
-
-        sql = ("SELECT apis.name, apis.url, apis.version, "
-               "user_apis.monthly_requests, user_apis.total_requests "
-               "FROM apis, user_apis user_apis "
-               "WHERE user_apis.user_id='%s' "
-               "AND apis.id = user_apis.api_id")
-        sql = ("SELECT apis.name, apis.url, apis.version, "
-               "user_apis.monthly_requests, user_apis.total_requests "
-               "FROM apis, user_apis user_apis "
-               "WHERE user_apis.user_id='{}' "
-               "AND apis.id = user_apis.api_id".format(current_user.id))
-        # result = db.engine.execute(sql, current_user.id).fetchall()
-        with db.engine.connect() as conn:
-            # result = conn.execute(sql, current_user.id).fetchall()
-            result = conn.execute(text(sql)).fetchall()
+        result = (
+            db.session.query(
+                Api.name,
+                Api.url,
+                Api.version,
+                UserApi.monthly_requests,
+                UserApi.total_requests,
+            )
+            .join(UserApi, Api.id == UserApi.api_id)
+            .filter(UserApi.user_id == current_user.id)
+            .order_by(Api.id)
+            .all()
+        )
         return render_template('services.html', user_apis=result)
     return redirect(url_for('index'))
+
+
+def add_demo_api_for_user(api_id):
+    demo_api = DEMO_APIS[api_id]
+    api = db.session.get(Api, api_id)
+    if api is None:
+        api = Api(id=api_id)
+        db.session.add(api)
+    api.name = demo_api['name']
+    api.display_name = demo_api['name'].title()
+    api.desc_text = 'Local demo JSON API'
+    api.url = demo_api['url']
+    api.version = demo_api['version']
+
+    user_api = UserApi.query.filter_by(
+        api_id=api_id,
+        user_id=current_user.id,
+    ).first()
+    if user_api is None:
+        db.session.add(UserApi(
+            api_id=api_id,
+            user_id=current_user.id,
+            monthly_requests=0,
+            total_requests=0,
+        ))
+        flash(f"{demo_api['name'].title()} added.", 'success')
+    else:
+        flash(f"{demo_api['name'].title()} already exists.", 'info')
+    db.session.commit()
 
 
 @app.route('/app1', methods=['GET', 'POST'])
