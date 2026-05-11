@@ -56,6 +56,11 @@ def main():
     check(services.status_code == 200, "/services should load after login")
     check("Unauthorized" not in services.text, "/services should not be unauthorized")
 
+    graphs = session.get(f"{base_url}/graphs")
+    check(graphs.status_code == 200, "/graphs should load after login")
+    check("echarts.init" in graphs.text, "/graphs should render ECharts demo")
+    check("Highcharts" not in graphs.text, "/graphs should not load Highcharts")
+
     for i in range(20):
         home = session.get(f"{base_url}/?use_li=True")
         check(home.status_code == 200, f"home reload {i} should return 200")
