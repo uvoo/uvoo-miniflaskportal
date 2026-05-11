@@ -22,6 +22,8 @@ db_session.app.session_interface.db.create_all()  # busk
 migrate = Migrate(app, db)
 
 lm = LoginManager(app)
+lm.login_view = 'login'
+lm.login_message_category = 'info'
 
 
 class User(UserMixin, db.Model):

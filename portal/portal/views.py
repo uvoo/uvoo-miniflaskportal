@@ -23,6 +23,7 @@ import redis
 from sqlalchemy.sql import text  # bind params - raw sql prevent injection.
 import portal.utils as utils
 import uuid
+from urllib.parse import urlparse
 from werkzeug.security import generate_password_hash
 from wtforms import StringField, PasswordField, SubmitField, BooleanField
 from wtforms.validators import DataRequired, Email, EqualTo, Length, Regexp
@@ -43,6 +44,13 @@ def flash_errors(form):
 
 
 bootstrap = Bootstrap5(app)
+
+
+def safe_next_url(default='index'):
+    next_url = request.args.get('next')
+    if next_url and not urlparse(next_url).netloc and next_url.startswith('/'):
+        return next_url
+    return url_for(default)
 
 
 @app.route('/healthz', methods=['GET'])
@@ -580,7 +588,7 @@ def keys():
 def login():
     """User login route."""
     if current_user.is_authenticated:
-        return redirect(url_for('index'))
+        return redirect(safe_next_url())
     if request.method == 'POST' and request.form['submit_button'] == 'login':
         username = request.form.get("username")
         password = request.form.get("password")
@@ -594,8 +602,9 @@ def login():
                 flash(u'Invalid token.', 'error')
                 return redirect(url_for('login'))
         login_user(user)
+        session.modified = True
         flash(u'You are now logged in!', 'success')
-        return redirect(url_for('index'))
+        return redirect(safe_next_url())
     return render_template('login.html')
 
 
