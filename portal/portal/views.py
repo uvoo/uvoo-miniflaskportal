@@ -52,6 +52,15 @@ def healthz():
     return '0'
 
 
+@app.route('/favicon.ico')
+def favicon():
+    return send_from_directory(
+        app.static_folder,
+        'favicon.ico',
+        mimetype='image/vnd.microsoft.icon',
+    )
+
+
 @app.route('/api/demo/<app_name>', methods=['GET'])
 @login_required
 def api_demo(app_name):
