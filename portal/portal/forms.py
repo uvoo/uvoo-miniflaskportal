@@ -10,12 +10,12 @@ class RegisterForm(FlaskForm):
                                Email(),
                                Length(4, 64)
                            ])
-    regx = r'^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[\._!@#\$%\^&\*])(?=.{8,})'
-    mesg = 'Requires upper/lowercase letter, number, and char like !@#$%_&.'
+    regx = r'^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%_&.])[A-Za-z0-9!@#$%_&.]{8,}$'
+    mesg = 'Requires at least 8 characters, including upper/lowercase letter, number, and char like !@#$%_&.'
     password = PasswordField('Password',
                              validators=[
                                  DataRequired(),
-                                 Length(12, 64),
+                                 Length(min=8),
                                  Regexp(regx, message=mesg)
                              ])
 
