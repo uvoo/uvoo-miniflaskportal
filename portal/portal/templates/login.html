@@ -15,7 +15,15 @@
         <label for="username">Username/E-mail</label>
       </div>
       <div class="md-form">
-        <input id="password" name="password" type="password" class="form-control" pattern="(?=^.{12,}$)((?=.*\d)|(?=.*\W+))(?![.\n])(?=.*[A-Z])(?=.*[a-z]).*$" title="Requires upper/lowercase letter, number, and char like !@#$%_&." autocomplete="on" required>
+		<input
+			id="password"
+			name="password"
+			type="password"
+			class="form-control"
+			pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%_&.]).{8,}$"
+			title="Requires at least 8 characters, including upper/lowercase letters, a number, and a special character (!@#$%_&.)."
+			autocomplete="on"
+			required>
         <label for="password">Password</label>
       </div>
       <div class="md-form">
