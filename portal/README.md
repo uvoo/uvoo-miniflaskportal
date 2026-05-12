@@ -36,14 +36,15 @@ create-db.sh drop
 
 ## Migrations
 
-Migrations are handled by alembic
+Migrations are handled by Alembic through Flask-Migrate. This repo already
+includes a baseline migration, so do not run `flask db init`.
 
-If new database initialize migrations
+Apply migrations:
 ```
-flask db init
+flask db upgrade
 ```
 
-After add/update to models.
+After model changes:
 ```
 flask db migrate
 flask db upgrade 

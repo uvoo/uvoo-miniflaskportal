@@ -295,12 +295,3 @@ class ApiLog(db.Model):
 
 class Message(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-
-with app.app_context():
-    db.create_all()
-    db.session.commit()
-
-# def create_db():
-#     db.drop_all()
-#     db.create_all()
-#    db.session.commit()
