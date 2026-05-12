@@ -43,6 +43,13 @@ redis:
   name: "0"
   password: ""
 
+smtp:
+  host: ""
+  port: "587"
+  from: ""
+  username: ""
+  password: ""
+
 jwt:
   algorithm: HS256
   privateKey: change-me

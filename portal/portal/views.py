@@ -1,4 +1,5 @@
 import base64
+import datetime
 import json
 import jwt
 import logging
@@ -652,52 +653,77 @@ def reset():
     if request.method == 'GET':
         if 'reset_token' in request.args:
             reset_token = request.args['reset_token']
-            sql = ('SELECT username from users '
-                   'WHERE reset_token = %s '
-                   "AND reset_token_ts < (now() + '1 hour'::interval) LIMIT 1")
-            username = db.engine.execute(sql, reset_token).fetchone()
+            cutoff = datetime.datetime.utcnow() - datetime.timedelta(hours=1)
+            user = User.query.filter(
+                User.reset_token == reset_token,
+                User.reset_token_ts >= cutoff,
+            ).first()
 
-            if username is not None:
+            if user is not None:
                 return render_template('reset_pass.html')
+            flash(u'Invalid or expired reset link.', 'error')
+            return redirect(url_for('reset'))
 
     if request.method == 'POST':
-        if request.form['submit_button'] == 'update_password':
-            reset_token = request.args['reset_token']
-            password = generate_password_hash(request.form['password'])
-            sql = ("UPDATE users "
-                   "SET password_hash = %s "
-                   "WHERE reset_token = %s")
-            db.engine.execute(sql, password, reset_token)
+        submit_button = request.form.get('submit_button')
+        if submit_button == 'update_password':
+            reset_token = request.args.get('reset_token')
+            password = request.form.get('password', '')
+            confirm_password = request.form.get('confirm_password', '')
+            if password != confirm_password:
+                flash(u'Passwords do not match.', 'error')
+                return redirect(url_for('reset', reset_token=reset_token))
+            cutoff = datetime.datetime.utcnow() - datetime.timedelta(hours=1)
+            user = User.query.filter(
+                User.reset_token == reset_token,
+                User.reset_token_ts >= cutoff,
+            ).first()
+            if user is None:
+                flash(u'Invalid or expired reset link.', 'error')
+                return redirect(url_for('reset'))
+            user.password_hash = generate_password_hash(password)
+            user.reset_token = None
+            user.reset_token_ts = None
+            db.session.commit()
             flash(u'Password has been updated.', 'success')
-            return render_template('reset_pass.html')
+            return redirect(url_for('login'))
 
-        if request.form['submit_button'] == 'send_reset':
-            email = request.form['email']
-            sql = ('SELECT count(*) from users '
-                   'WHERE username = %s OR email = %s '
-                   'OR recovery_email = %s LIMIT 1')
-            if (db.engine.execute(sql, email, email, email)
-                    .fetchone() is not None):
+        if submit_button == 'send_reset':
+            email = request.form.get('email', '')
+            if not utils.smtp_configured():
+                flash('Password reset email is disabled until SMTP is '
+                      'configured.', 'info')
+                return render_template('reset_request.html')
 
-                reset_token = reset_token = utils.gen_random_string(32)
-                sql = ("UPDATE users "
-                       "SET reset_token=%s, reset_token_ts = now() "
-                       "WHERE username = %s OR email = %s "
-                       "OR recovery_email = %s")
-                db.engine.execute(sql, reset_token,
-                                  email, email, email)
-                domain = 'https://portal.uvoo.io'
-                reset_url = f'{domain}/reset?reset_token={reset_token}'
-                recipients = email
+            user = User.query.filter(
+                (User.username == email) |
+                (User.email == email) |
+                (User.recovery_email == email)
+            ).first()
+            if user is not None:
+                reset_token = utils.gen_random_string(32)
+                user.reset_token = reset_token
+                user.reset_token_ts = datetime.datetime.utcnow()
+                db.session.commit()
+
+                reset_url = url_for(
+                    'reset',
+                    reset_token=reset_token,
+                    _external=True,
+                )
                 subject = 'Demo Portal Password Reset'
-                body = (f'Use {reset_url} to reset password.'
-                        'Link will be active for 1 hour')
-                utils.send_email(recipients, subject, body)
-
-                flash('S: Email reset url link has been sent. Check email.',
-                      'success')
+                body = (f'Use {reset_url} to reset password. '
+                        'Link will be active for 1 hour.')
+                if not utils.send_email(email, subject, body):
+                    flash('Reset email could not be sent. Please try again '
+                          'later.', 'error')
+                else:
+                    flash('Reset link has been sent. Check email.', 'success')
             else:
-                flash('E: Invalid email.', 'error')
+                flash('If that account exists, a reset link has been sent.',
+                      'info')
+        else:
+            flash(u'Invalid password reset request.', 'error')
 
     return render_template('reset_request.html')
 
