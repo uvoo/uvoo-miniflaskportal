@@ -2,7 +2,7 @@
 
 Small Flask portal demo with local Docker Compose and a matching Helm chart.
 
-## Run Locally
+## Quick Start
 
 ```sh
 cd portal
@@ -10,7 +10,19 @@ cp .env.example .env
 docker compose up --build
 ```
 
-Open http://localhost:8080 and register a user.
+Open [http://localhost:8080](http://localhost:8080) and register a user.
+
+## Project Structure
+
+- `portal/`: The core Flask application.
+- `docs/`: Detailed documentation (Migrations, etc.).
+- `ci.py`: Smoke tests for auth and navigation.
+
+## Documentation
+
+- [Database Migrations](docs/MIGRATIONS.md)
+
+## Development
 
 Run the auth/menu smoke test from the repo root:
 
