@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import argparse
+import re
 import secrets
 import sys
 
@@ -51,6 +52,18 @@ def main():
     check("Log out" in login.text, "menu should show Log out after login")
     check("Services" in login.text, "menu should show protected links")
     check("Log in" not in login.text, "menu should not show Log in after login")
+
+    reset_session = requests.Session()
+    reset_request = reset_session.post(
+        f"{base_url}/reset",
+        data={"email": username, "submit_button": "send_reset"},
+        allow_redirects=True,
+    )
+    check(reset_request.status_code == 200, "reset request should complete")
+    check("Password reset email is disabled" in reset_request.text,
+          "reset should be disabled when SMTP is not configured")
+    check(not re.search(r"/reset\?reset_token=[A-Za-z0-9]+", reset_request.text),
+          "reset should not expose tokens when SMTP is disabled")
 
     services = session.get(f"{base_url}/services")
     check(services.status_code == 200, "/services should load after login")

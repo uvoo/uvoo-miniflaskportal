@@ -25,7 +25,18 @@ def gen_random_string(chars=32, lower=False):
     return s
 
 
+def smtp_configured():
+    return bool(
+        os.environ.get('SMTP_HOST') and
+        os.environ.get('SMTP_USERNAME') and
+        os.environ.get('SMTP_PASSWORD')
+    )
+
+
 def send_email(recipients, subject, body):
+    if not smtp_configured():
+        return False
+
     email_username = os.environ['SMTP_USERNAME']
     email_password = os.environ['SMTP_PASSWORD']
     smtp_host = os.environ.get('SMTP_HOST', 'localhost')
@@ -38,12 +49,22 @@ def send_email(recipients, subject, body):
     msg['To'] = recipients
     msg = msg.as_string()
 
-    session = smtplib.SMTP(smtp_host, smtp_port)
-    session.ehlo()
-    session.starttls()
-    session.login(email_username, email_password)
-    session.sendmail(sender, recipients, msg)
-    session.quit()
+    session = None
+    try:
+        session = smtplib.SMTP(smtp_host, smtp_port, timeout=10)
+        session.ehlo()
+        session.starttls()
+        session.login(email_username, email_password)
+        session.sendmail(sender, recipients, msg)
+        return True
+    except (OSError, smtplib.SMTPException):
+        return False
+    finally:
+        if session is not None:
+            try:
+                session.quit()
+            except (OSError, smtplib.SMTPException):
+                pass
 
 
 def create_key_pair(key_cipher='rsa', key_format='openssh'):

@@ -54,6 +54,12 @@ spec:
               value: {{ .Values.redis.name | quote }}
             - name: SEED_DATA
               value: {{ .Values.app.seedData | quote }}
+            - name: SMTP_FROM
+              value: {{ .Values.smtp.from | quote }}
+            - name: SMTP_HOST
+              value: {{ .Values.smtp.host | quote }}
+            - name: SMTP_PORT
+              value: {{ .Values.smtp.port | quote }}
             - name: CLIENT_TOKEN
               valueFrom:
                 secretKeyRef:
@@ -84,6 +90,16 @@ spec:
                 secretKeyRef:
                   name: {{ include "portal.secretName" . }}
                   key: SECRET_KEY
+            - name: SMTP_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "portal.secretName" . }}
+                  key: SMTP_PASSWORD
+            - name: SMTP_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "portal.secretName" . }}
+                  key: SMTP_USERNAME
             - name: SQLALCHEMY_DATABASE_URI
               valueFrom:
                 secretKeyRef:
