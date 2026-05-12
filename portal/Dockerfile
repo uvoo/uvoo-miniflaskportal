@@ -10,16 +10,13 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends curl netcat-openbsd postgresql-client \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt .
+COPY requirements.txt pyproject.toml .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY sql ./sql
 COPY portal ./portal
-COPY config.yaml.tpl . 
-COPY migrations . ./migrations
-COPY entrypoint.sh . 
-COPY setup.py . 
-COPY README.md .
+COPY migrations ./migrations
+COPY config.yaml.tpl entrypoint.sh README.md .
 
 RUN chmod 0755 ./entrypoint.sh \
     && adduser --disabled-password --gecos "" appuser \

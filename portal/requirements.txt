@@ -14,24 +14,17 @@ flask-wtf
 gunicorn
 itsdangerous
 jinja2
-prompt_toolkit
-pyjwt
-pypng
-pyyaml
-# python-dotenv
-markupsafe
-# MarkupSafe==2.1.2
-# MarkupSafe==2.0.1
-# markupsafe==2.0.0rc1
 onetimepass
 psycopg2-binary
+pyjwt
 pyqrcode
+pypng
+pyyaml
+python-dotenv
 redis
 requests
 six
 sqlalchemy<2
-# systemd-python  # requires pkg-config libsystemd-dev
-# systemd  # requires pkg-config libsystemd-dev
 visitor
 werkzeug<3
 wtforms

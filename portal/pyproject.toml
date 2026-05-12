@@ -1,0 +1,67 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "portal"
+version = "0.0.1"
+authors = [
+  { name="Jeremy Busk", email="jeremybusk@gmail.com" },
+]
+description = "Example Portal"
+readme = "README.md"
+requires-python = ">=3.11"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+]
+dependencies = [
+    "bootstrap-flask",
+    "cryptography",
+    "dominate",
+    "email_validator",
+    "envtpl",
+    "flask==2.2.4",
+    "flask-cors",
+    "flask-login",
+    "flask-migrate",
+    "flask-moment",
+    "flask_nav",
+    "flask-sqlalchemy",
+    "flask-wtf",
+    "gunicorn",
+    "itsdangerous",
+    "jinja2",
+    "onetimepass",
+    "psycopg2-binary",
+    "pyjwt",
+    "pyqrcode",
+    "pypng",
+    "pyyaml",
+    "python-dotenv",
+    "redis",
+    "requests",
+    "six",
+    "sqlalchemy<2",
+    "visitor",
+    "werkzeug<3",
+    "wtforms",
+]
+
+[project.urls]
+"Homepage" = "https://github.com/jeremybusk/"
+
+[tool.setuptools]
+packages = ["portal"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W"]
+ignore = []
+
+[tool.ruff.lint.isort]
+known-first-party = ["portal"]

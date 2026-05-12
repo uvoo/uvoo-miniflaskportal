@@ -1,25 +1,15 @@
-from cryptography.hazmat.primitives import serialization \
-    as crypto_serialization
-from cryptography.hazmat.primitives.asymmetric import rsa
-from cryptography.hazmat.backends import default_backend \
-    as crypto_default_backend
-from email.mime.text import MIMEText
-from cryptography.hazmat.backends import default_backend
-# from cryptography.hazmat.primitives import hashes
-from cryptography.hazmat.primitives.asymmetric import ec
-from cryptography.hazmat.primitives import serialization
-
-import random
+import secrets
 import string
 import smtplib
 import os
-
+from email.mime.text import MIMEText
+from cryptography.hazmat.primitives import serialization as crypto_serialization
+from cryptography.hazmat.primitives.asymmetric import rsa, ec
+from cryptography.hazmat.backends import default_backend as crypto_default_backend
 
 def gen_random_string(chars=32, lower=False):
-    s = ''.join(
-        random.choice(
-            string.ascii_uppercase + string.ascii_lowercase + string.digits
-        ) for _ in range(chars))
+    alphabet = string.ascii_letters + string.digits
+    s = ''.join(secrets.choice(alphabet) for _ in range(chars))
     if lower:
         return s.lower()
     return s

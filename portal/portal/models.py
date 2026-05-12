@@ -1,8 +1,6 @@
 import base64
 import datetime
 import enum
-# from flask_login import LoginManager, UserMixin, login_user, logout_user, \A
-# current_user
 from flask_login import LoginManager, UserMixin
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
@@ -42,7 +40,6 @@ class User(UserMixin, db.Model):
     note = db.Column(db.String(256))
     ts_created = db.Column(db.DateTime, default=datetime.datetime.now)
     ts_updated = db.Column(db.DateTime, onupdate=datetime.datetime.now)
-    note = db.Column(db.String(128))
 
     def __init__(self, **kwargs):
         super(User, self).__init__(**kwargs)
