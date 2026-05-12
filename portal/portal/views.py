@@ -52,6 +52,15 @@ def healthz():
     return '0'
 
 
+@app.route('/favicon.ico')
+def favicon():
+    return send_from_directory(
+        app.static_folder,
+        'favicon.ico',
+        mimetype='image/vnd.microsoft.icon',
+    )
+
+
 @app.route('/api/demo/<app_name>', methods=['GET'])
 @login_required
 def api_demo(app_name):
@@ -332,12 +341,6 @@ def ethereum():
 @login_required
 def fail():
     return render_template('fail.html')
-
-
-@app.route('/favicon.png')
-def favicon():
-    return send_from_directory(os.path.join(app.root_path, 'static'),
-                               'logo-uvooapp-1220x400.png', mimetype='image/png')
 
 
 @app.route('/licenses', methods=['GET', 'POST'])
