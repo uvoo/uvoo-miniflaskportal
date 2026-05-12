@@ -6,12 +6,13 @@ This is the main Flask application for the portal demo.
 
 ### Local Development (without Docker)
 
-1.  **Dependencies**: Install the required packages.
+1. **Dependencies**: Install the required packages.
     ```bash
     pip install -r requirements.txt
     ```
 
-2.  **Configuration**: Create a `config.yaml` or use environment variables.
+2. **Configuration**: Create a `config.yaml` or use environment variables.
+   The app expects Postgres and Redis to be reachable.
     ```bash
     export FLASK_APP=portal
     flask run --port=8080
@@ -31,9 +32,19 @@ The app listens on `http://localhost:8080` by default.
 Migrations are handled via Flask-Migrate. See the [Migration Guide](../docs/MIGRATIONS.md) for details.
 
 To upgrade the database manually:
+
 ```bash
 flask db upgrade
 ```
+
+Do not use `db.create_all()` for runtime schema creation. Update models and add
+an Alembic migration instead.
+
+## Password Reset
+
+Password reset email is disabled unless `SMTP_HOST`, `SMTP_USERNAME`, and
+`SMTP_PASSWORD` are set. Optional `SMTP_FROM` and `SMTP_PORT` can customize the
+sender and relay port.
 
 ## Project Structure
 

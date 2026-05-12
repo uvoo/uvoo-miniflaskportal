@@ -24,7 +24,7 @@ Open [http://localhost:8080](http://localhost:8080) and register a user.
 
 ## Development
 
-Run the auth/menu smoke test from the repo root:
+Run the auth/menu smoke test from the repo root while the Compose stack is up:
 
 ```sh
 python3 ci.py
@@ -33,6 +33,9 @@ python3 ci.py
 The Compose stack starts the portal, Postgres, and Redis. Local defaults are
 development-only; change `SECRET_KEY`, `CLIENT_TOKEN`, and JWT values before
 using anything outside a throwaway environment.
+
+Password reset email is disabled unless `SMTP_HOST`, `SMTP_USERNAME`, and
+`SMTP_PASSWORD` are configured.
 
 ## Kubernetes
 
