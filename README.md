@@ -2,7 +2,7 @@
 
 Small Flask portal demo with local Docker Compose and a matching Helm chart.
 
-## Run Locally
+## Quick Start
 
 ```sh
 cd portal
@@ -10,9 +10,21 @@ cp .env.example .env
 docker compose up --build
 ```
 
-Open http://localhost:8080 and register a user.
+Open [http://localhost:8080](http://localhost:8080) and register a user.
 
-Run the auth/menu smoke test from the repo root:
+## Project Structure
+
+- `portal/`: The core Flask application.
+- `docs/`: Detailed documentation (Migrations, etc.).
+- `ci.py`: Smoke tests for auth and navigation.
+
+## Documentation
+
+- [Database Migrations](docs/MIGRATIONS.md)
+
+## Development
+
+Run the auth/menu smoke test from the repo root while the Compose stack is up:
 
 ```sh
 python3 ci.py
@@ -21,6 +33,9 @@ python3 ci.py
 The Compose stack starts the portal, Postgres, and Redis. Local defaults are
 development-only; change `SECRET_KEY`, `CLIENT_TOKEN`, and JWT values before
 using anything outside a throwaway environment.
+
+Password reset email is disabled unless `SMTP_HOST`, `SMTP_USERNAME`, and
+`SMTP_PASSWORD` are configured.
 
 ## Kubernetes
 
