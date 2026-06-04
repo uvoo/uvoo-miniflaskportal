@@ -1,6 +1,8 @@
 # portal-demo
 
-Small Flask portal demo with local Docker Compose and a matching Helm chart.
+Small Flask portal example with local Docker Compose and a matching Helm chart.
+
+I tried to boil this down as much as possible. Create for learning flask and portal architecture.
 
 ## Quick Start
 
