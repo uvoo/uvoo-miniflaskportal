@@ -4,7 +4,9 @@ Small Flask portal example with local Docker Compose and a matching Helm chart.
 
 I tried to boil this down as much as possible. Create for learning flask and portal architecture.
 
-## Quick Start
+Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE).
+
+## Quick Start - Run Locally
 
 ```sh
 cd portal
@@ -30,6 +32,12 @@ Run the auth/menu smoke test from the repo root while the Compose stack is up:
 
 ```sh
 python3 ci.py
+```
+
+Run repository checks:
+
+```sh
+make check
 ```
 
 The Compose stack starts the portal, Postgres, and Redis. Local defaults are
@@ -58,3 +66,15 @@ helm upgrade --install portal ./portal/charts/portal \
 
 For production, prefer `secret.existingSecret` instead of passing secrets on the
 command line.
+
+## Releases
+
+Release tags publish a GHCR image through GitHub Actions:
+
+```sh
+make release VERSION=v0.1.0
+```
+
+The release target requires a clean working tree, runs `make check`, creates an
+annotated tag, and pushes the tag. Images are published as
+`ghcr.io/<owner>/<repo>`.

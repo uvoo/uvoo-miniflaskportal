@@ -11,7 +11,7 @@ if [ -n "${DB_HOST:-}" ]; then
   done
 fi
 
-envtpl --keep-template config.yaml.tpl
+python render_config.py
 
 case "$(printf '%s' "${DB_UPDATE:-true}" | tr '[:upper:]' '[:lower:]')" in
   1|true|yes)
