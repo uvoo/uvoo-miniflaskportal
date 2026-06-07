@@ -3,6 +3,7 @@ trash/
 tmp/
 __pycache__/
 .venv/
+.venv-license/
 venv/
 flask2/
 portal.bkp1/

@@ -2,7 +2,6 @@ bootstrap-flask
 cryptography
 dominate
 email_validator
-envtpl
 flask==2.2.4
 flask-cors
 flask-login

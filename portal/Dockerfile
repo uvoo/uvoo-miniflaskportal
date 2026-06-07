@@ -16,7 +16,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY sql ./sql
 COPY portal ./portal
 COPY migrations ./migrations
-COPY config.yaml.tpl entrypoint.sh README.md .
+COPY config.yaml.tpl entrypoint.sh render_config.py README.md .
 
 RUN chmod 0755 ./entrypoint.sh \
     && adduser --disabled-password --gecos "" appuser \
